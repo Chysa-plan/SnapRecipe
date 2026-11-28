@@ -1,0 +1,37 @@
+# Dart / Flutter
+.dart_tool/
+.packages
+.pub-cache/
+.pub/
+build/
+*.iml
+*.ipr
+*.iws
+.flutter-plugins
+.flutter-plugins-dependencies
+
+# Android / Gradle
+android/.gradle/
+android/local.properties
+android/captures/
+android/key.properties
+*.jks
+*.keystore
+
+# Environment & Secrets
+.env
+.env.*
+dart_defines.json
+!.env.example
+!dart_defines.example.json
+
+# IDE
+.idea/
+.vscode/
+*.swp
+.DS_Store
+
+# Pastikan Gradle wrapper tetap ter-track jika dibuat secara lokal
+!android/gradlew
+!android/gradlew.bat
+!android/gradle/wrapper/gradle-wrapper.jar
