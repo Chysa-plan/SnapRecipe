@@ -28,14 +28,25 @@ jobs:
           channel: 'stable'
           cache: true
 
+      - 
       - name: Ensure Android Gradle Wrapper exists
         run: |
           if [ ! -f android/gradle/wrapper/gradle-wrapper.jar ]; then
             mkdir -p /tmp/gw android/gradle/wrapper
+
+            printf "rootProject.name = 'wrapper-bootstrap'\n" > /tmp/gw/settings.gradle
+            printf "// Temporary build for wrapper generation\n" > /tmp/gw/build.gradle
+
             gradle -p /tmp/gw wrapper --gradle-version 8.9
+
             cp /tmp/gw/gradlew android/gradlew
             cp /tmp/gw/gradlew.bat android/gradlew.bat
             cp /tmp/gw/gradle/wrapper/gradle-wrapper.jar android/gradle/wrapper/gradle-wrapper.jar
+
+            if [ ! -f android/gradle/wrapper/gradle-wrapper.properties ]; then
+              cp /tmp/gw/gradle/wrapper/gradle-wrapper.properties android/gradle/wrapper/gradle-wrapper.properties
+            fi
+
             chmod +x android/gradlew
           fi
 
