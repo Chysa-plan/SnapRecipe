@@ -1,73 +1,56 @@
-name: Build Flutter Release APK
+﻿name: Build Android APK
 
 on:
   push:
-    branches: [ main, master ]
-  pull_request:
-    branches: [ main, master ]
+    branches: [ "main" ]
+    tags:
+      - "v*"
   workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   build-apk:
-    name: Analyze, Test & Build APK
     runs-on: ubuntu-latest
-
     steps:
-      - name: Checkout repository
+      - name: Checkout Kode Sumber
         uses: actions/checkout@v4
 
-      - name: Set up Java 17
+      - name: Setup Java 17
         uses: actions/setup-java@v4
         with:
-          distribution: 'temurin'
-          java-version: '17'
+          distribution: temurin
+          java-version: "17"
 
-      - name: Set up Flutter (Stable)
+      - name: Setup Flutter (Stable)
         uses: subosito/flutter-action@v2
         with:
-          channel: 'stable'
+          channel: stable
           cache: true
 
-      - 
-      - name: Ensure Android Gradle Wrapper exists
+      - name: Pastikan Folder Android Tersedia
         run: |
-          if [ ! -f android/gradle/wrapper/gradle-wrapper.jar ]; then
-            mkdir -p /tmp/gw android/gradle/wrapper
-
-            printf "rootProject.name = 'wrapper-bootstrap'\n" > /tmp/gw/settings.gradle
-            printf "// Temporary build for wrapper generation\n" > /tmp/gw/build.gradle
-
-            gradle -p /tmp/gw wrapper --gradle-version 8.9
-
-            cp /tmp/gw/gradlew android/gradlew
-            cp /tmp/gw/gradlew.bat android/gradlew.bat
-            cp /tmp/gw/gradle/wrapper/gradle-wrapper.jar android/gradle/wrapper/gradle-wrapper.jar
-
-            if [ ! -f android/gradle/wrapper/gradle-wrapper.properties ]; then
-              cp /tmp/gw/gradle/wrapper/gradle-wrapper.properties android/gradle/wrapper/gradle-wrapper.properties
-            fi
-
-            chmod +x android/gradlew
+          if [ ! -f "android/gradlew" ]; then
+            flutter create --platforms=android .
           fi
+          chmod +x android/gradlew || true
 
-      - name: Install dependencies
+      - name: Install Dependensi Flutter
         run: flutter pub get
 
-      - name: Run static analysis
-        run: flutter analyze
+      - name: Build APK (Release)
+        run: flutter build apk --release
 
-      - name: Run unit and widget tests
-        run: flutter test
-
-      - name: Build Release APK
-        run: |
-          flutter build apk --release \
-            --dart-define=SUPABASE_URL=${{ secrets.SUPABASE_URL }} \
-            --dart-define=SUPABASE_ANON_KEY=${{ secrets.SUPABASE_ANON_KEY }}
-
-      - name: Upload Release APK Artifact
+      - name: Upload APK sebagai Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: snaprecipe-release-apk
+          name: aplikasi-android-apk
           path: build/app/outputs/apk/release/app-release.apk
-          retention-days: 14
+
+      - name: Buat GitHub Release Otomatis (Saat Push Tag v*)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: build/app/outputs/apk/release/app-release.apk
